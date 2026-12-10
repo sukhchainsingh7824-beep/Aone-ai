@@ -36,3 +36,11 @@ Free hosting may sleep and may not provide persistent disk. Use a persistent dat
 
 ## Privacy
 Collect only details needed to respond to a service request, tell customers how their details will be used, and protect/export/delete lead data according to applicable privacy requirements.
+
+## Website AI receptionist
+- Floating AONE AI chat widget supports Punjabi, Hindi and English conversations.
+- POST /api/chat sends the recent conversation to an OpenAI-compatible chat-completions endpoint.
+- The assistant asks for customer name, phone, service and village/city, then saves a lead when the required details are present.
+- Configure `AI_API_KEY`, optionally `AI_MODEL` and `AI_BASE_URL`, as private environment variables on the host. Do not put secrets in GitHub or browser code.
+- Without `AI_API_KEY`, the chat falls back to a basic service-menu reply; this is not generative AI.
+- Test with sample enquiries before sharing publicly. Confirm service availability and pricing manually; the bot must not promise unverified appointments or prices.
