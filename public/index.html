@@ -12,4 +12,11 @@
 <label>Preferred Language<select name="language"><option>Punjabi</option><option>Hindi</option><option>English</option></select></label>
 <input type="hidden" name="source" value="website"><button id="submit">Submit Service Request →</button><p id="result"></p>
 <small>By submitting, you agree that Aone Refrigeration may contact you about this service request.</small></form></section></main>
+<button id="chatToggle" class="chat-toggle" aria-label="Open AONE AI chat">✦ <span>Chat with AONE AI</span></button>
+<section id="chatPanel" class="chat-panel" hidden aria-label="AONE AI chat">
+ <div class="chat-head"><div><strong>✦ AONE AI Assistant</strong><small>Punjabi • Hindi • English</small></div><button id="chatClose" class="chat-close" aria-label="Close chat">×</button></div>
+ <div id="chatMessages" class="chat-messages"><div class="bot-bubble">ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ! 🙏 ਮੈਂ AONE AI ਹਾਂ। ਤੁਹਾਨੂੰ AC, Fridge ਜਾਂ Washing Machine ਦੀ ਕਿਹੜੀ ਸਰਵਿਸ ਚਾਹੀਦੀ ਹੈ?</div></div>
+ <form id="chatForm" class="chat-form"><input id="chatInput" autocomplete="off" maxlength="1500" placeholder="Type your message..." required><button id="chatSend" type="submit">Send</button></form>
+ <small class="chat-note">Booking details are shared with Aone Refrigeration to respond to your request.</small>
+</section>
 <script src="/app.js"></script></body></html>
