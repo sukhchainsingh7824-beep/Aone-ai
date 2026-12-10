@@ -1,27 +1,38 @@
 # AONE AI Lead Generation — Aone Refrigeration
 
-Starter MVP for collecting service enquiries from the website, Facebook Lead Ads and Android app into one lead database.
+Starter MVP for collecting service enquiries into one lead database and replying to inbound WhatsApp messages.
 
 ## Included
 - Public website service-request form
 - Node.js API: POST /api/leads
 - Admin lead list, filters, status updates and CSV export
-- WhatsApp click-to-chat follow-up links
-- Meta Lead Ads webhook verification/event receiver (lead-detail Graph API fetch still needs Meta credentials and configuration)
-- Android API payload example
+- Lead source fields for Facebook, Instagram, Google, WhatsApp, website and Android
+- WhatsApp Cloud API webhook with automatic Punjabi/English service-menu replies to inbound text messages
+- Duplicate webhook message protection
+- Meta webhook receiver for Facebook Lead Ads (lead-detail Graph API retrieval still needs implementation and credentials)
 
 ## Run locally
 1. Install Node.js 20+.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env` and change the admin password and secrets.
+3. Copy `.env.example` to `.env` and set strong admin credentials and integration secrets.
 4. Run `npm start`.
 5. Open `http://localhost:3000` and `http://localhost:3000/admin.html`.
 
-## Free deployment
-Use a free Node hosting tier such as Render for the API and a persistent database service for production data. Free hosting can sleep, and free database storage/retention limits apply. Do not use ephemeral local disk for important customer leads.
+## WhatsApp setup required
+1. Create/configure a Meta Developer App and add the WhatsApp product.
+2. Connect a WhatsApp Business Account and a phone number.
+3. Set `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION`, and a private random `WHATSAPP_VERIFY_TOKEN` in the hosting environment.
+4. Set `META_APP_SECRET` to enable webhook signature verification.
+5. In Meta webhook settings, subscribe the WhatsApp object to the `messages` field and use the public callback URL `https://YOUR-DOMAIN/webhooks/whatsapp`.
+6. Verify the webhook using the exact same `WHATSAPP_VERIFY_TOKEN`.
 
-## Integrations not yet live
-Facebook/Meta requires a Meta Developer App, Page/Lead Ads permissions, webhook configuration, and Graph API lead retrieval. WhatsApp requires WhatsApp Cloud API credentials and customer opt-in. AI replies require a separate AI provider key and backend integration. Never commit API keys or passwords to GitHub.
+The automatic responder currently uses a simple Punjabi/English menu and keyword rules. It is not yet a generative AI model. Customer-initiated messages can be answered inside WhatsApp's customer-service window. For business-initiated messages outside that window, use an approved WhatsApp message template and respect customer opt-in. Never put tokens or secrets in GitHub.
+
+## Facebook, Instagram and Google
+These sources are not fully connected yet. Each needs its own authorized API, webhook/OAuth setup, and permissions. Google Business Profile messages/lead sources have separate eligibility and API requirements. Do not claim these integrations are live until configured and tested.
+
+## Free deployment and data
+Free hosting may sleep and may not provide persistent disk. Use a persistent database for production leads; ephemeral local SQLite storage can be lost on redeploy/restart.
 
 ## Privacy
 Collect only details needed to respond to a service request, tell customers how their details will be used, and protect/export/delete lead data according to applicable privacy requirements.
