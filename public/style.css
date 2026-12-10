@@ -14,3 +14,5 @@
 .chat-form button{padding:10px 14px}
 .chat-note{padding:0 12px 10px;display:block;font-size:10px}
 @media(max-width:600px){.chat-toggle{right:14px;bottom:14px}.chat-panel{right:14px;bottom:76px}}
+
+.whatsapp-link{display:block;margin:0 10px 8px;text-align:center;padding:11px;border-radius:9px;background:#1fae68;color:white;text-decoration:none;font-weight:700;font-size:14px}
