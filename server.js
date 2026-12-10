@@ -8,7 +8,7 @@ const crypto = require("crypto");
 
 const app = express();
 app.use(helmet({contentSecurityPolicy:false}));
-app.use(express.json({limit:"1mb"}));
+app.use(express.json({limit:"1mb",verify:(req,res,buf)=>{req.rawBody=Buffer.from(buf);}}));
 app.use(express.static(path.join(__dirname,"public")));
 
 const dbPath = process.env.DB_PATH || "./data/aone-leads.sqlite";
@@ -113,7 +113,7 @@ app.post("/webhooks/whatsapp",async(req,res)=>{
  const appSecret=process.env.META_APP_SECRET;
  if(appSecret){
   const signature=req.get("x-hub-signature-256")||"";
-  const expected="sha256="+crypto.createHmac("sha256",appSecret).update(JSON.stringify(req.body)).digest("hex");
+  const expected="sha256="+crypto.createHmac("sha256",appSecret).update(req.rawBody||Buffer.from("")).digest("hex");
   const a=Buffer.from(signature), b=Buffer.from(expected);
   if(a.length!==b.length||!crypto.timingSafeEqual(a,b)) return res.sendStatus(401);
  }
