@@ -66,6 +66,57 @@ function makeAutoReply(message){
 }
 
 app.get("/api/health",(_q,s)=>s.json({ok:true,app:"AONE AI Lead System"}));
+
+// Website AI receptionist. Keep the provider key on the server, never in browser code.
+app.post("/api/chat",async(req,res)=>{
+ const messages=Array.isArray(req.body?.messages)?req.body.messages.slice(-12):[];
+ const safeMessages=messages.filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string")
+  .map(m=>({role:m.role,content:clean(m.content,1500)}));
+ if(!safeMessages.length) return res.status(400).json({error:"Please enter a message"});
+ const apiKey=process.env.AI_API_KEY;
+ if(!apiKey){
+  const last=safeMessages.filter(m=>m.role==="user").slice(-1)[0]?.content||"";
+  return res.json({reply:makeAutoReply(last),mode:"basic"});
+ }
+ const system=`You are AONE AI, the helpful receptionist for Aone Refrigeration in Sultanpur Lodhi, Punjab, India.
+Reply in the language the customer uses: Punjabi, Hindi, or English. Be warm, concise, and clear.
+Services: AC repair/service, refrigerator repair, washing-machine repair, installation, and general refrigeration/PCB repair enquiries.
+Your job: understand the appliance and problem; ask one useful question at a time; collect customer's name, phone number, village/city, service needed, and a short problem description for a booking.
+Do not invent prices, technician arrival times, warranties, or confirmed appointments. Say the team will confirm availability and price.
+Do not claim a booking is confirmed until all required details are collected and saved.
+When enough details are provided, respond with a JSON object exactly matching:
+{"reply":"customer-facing reply","lead":{"name":"...","phone":"...","service":"...","city":"...","address":"...","message":"...","language":"Punjabi|Hindi|English"}}
+If details are incomplete, return:
+{"reply":"customer-facing reply","lead":null}
+Only create a lead when name, valid phone, service and city/village are all present. If a field is unknown, ask for it. No markdown fences.`;
+ try{
+  const upstream=await fetch(process.env.AI_BASE_URL||"https://api.openai.com/v1/chat/completions",{
+   method:"POST",
+   headers:{"Authorization":`Bearer ${apiKey}`,"Content-Type":"application/json"},
+   body:JSON.stringify({
+    model:process.env.AI_MODEL||"gpt-4o-mini",
+    temperature:0.3,
+    response_format:{type:"json_object"},
+    messages:[{role:"system",content:system},...safeMessages]
+   })
+  });
+  const payload=await upstream.json();
+  if(!upstream.ok) throw new Error(payload.error?.message||"AI provider request failed");
+  const raw=payload.choices?.[0]?.message?.content||"{}";
+  const parsed=JSON.parse(raw);
+  let leadId=null;
+  const l=parsed.lead;
+  if(l&&clean(l.name,100)&&validPhone(l.phone)&&clean(l.service,80)&&clean(l.city,100)){
+   const info=db.prepare("INSERT INTO leads(name,phone,service,address,city,message,source,language) VALUES(?,?,?,?,?,?,?,?)")
+    .run(clean(l.name,100),clean(l.phone,30),clean(l.service,80),clean(l.address,250),clean(l.city,100),clean(l.message,1000),"website",clean(l.language,30)||"Punjabi");
+   leadId=info.lastInsertRowid;
+  }
+  res.json({reply:clean(parsed.reply,2000)||"ਧੰਨਵਾਦ ਜੀ। ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਲੋੜ ਦੱਸੋ।",leadId,mode:"ai"});
+ }catch(err){
+  console.error("AI chat error:",err.message);
+  res.status(502).json({error:"AI assistant is temporarily unavailable. Please use the booking form or WhatsApp."});
+ }
+});
 app.post("/api/leads",async(req,res)=>{
  const b=req.body||{}, name=clean(b.name,100), phone=clean(b.phone,30), service=clean(b.service,80);
  if(!name||!validPhone(phone)||!service) return res.status(400).json({error:"Name, valid phone and service are required"});
